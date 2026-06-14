@@ -108,7 +108,7 @@ project "Sandbox"
 
 project "glfw"
     kind "StaticLib"
-    location "AqueCore/vendor/glfw"
+    location "build/generated/glfw"
     language "C"
     staticruntime "off"
 
@@ -183,7 +183,7 @@ project "glfw"
 
 project "glad"
     kind "StaticLib"
-    location "AqueCore/vendor/glad"
+    location "build/generated/glad"
     language "C"
     staticruntime "off"
 
@@ -205,7 +205,7 @@ project "glad"
 
 project "imgui"
     kind "StaticLib"
-    location "AqueCore/vendor/imgui"
+    location "build/generated/imgui"
     language "C++"
     staticruntime "off"
 

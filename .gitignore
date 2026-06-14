@@ -2,6 +2,7 @@
 build/
 bin/
 bin-int/
+*.ini
 
 # visual studio
 *.slnx
