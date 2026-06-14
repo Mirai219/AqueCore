@@ -4,8 +4,8 @@ bin/
 bin-int/
 
 # visual studio
+*.slnx
 *.sln
 *.vcxproj
 *.filters
 *.user
-
