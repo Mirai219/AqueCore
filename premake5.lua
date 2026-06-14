@@ -13,7 +13,7 @@ workspace "AqueEngine"
     IncludeDirs["imgui"] = "AqueCore/vendor/imgui"
 
 project "AqueCore"
-    kind "SharedLib"
+    kind "StaticLib"
     location "AqueCore"
     language "C++"
     cppdialect "C++20"
@@ -40,7 +40,6 @@ project "AqueCore"
     defines 
     { 
         "AQC_PLATFORM_WINDOWS",
-        "AQC_BUILD_DLL",
         "GLFW_INCLUDE_NONE",
         "IMGUI_IMPL_OPENGL_LOADER_CUSTOM"
     }
@@ -55,10 +54,6 @@ project "AqueCore"
 
     filter "system:windows"
         buildoptions { "/utf-8" }
-        postbuildcommands
-        {
-            "{COPY} %{cfg.buildtarget.abspath} %{wks.location}/bin/" .. outputdir .. "/Sandbox"
-        }
 
     filter "configurations:Debug"
         runtime "Debug"
