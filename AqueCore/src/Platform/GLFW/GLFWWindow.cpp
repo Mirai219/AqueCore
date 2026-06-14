@@ -10,6 +10,8 @@
 #include <GLFW/glfw3.h>
 #include <glad/glad.h>
 
+#include <memory>
+
 namespace AQC
 {
 	static bool s_GLFWInitialized = false;
@@ -19,9 +21,9 @@ namespace AQC
 		AQC_CORE_ERROR("GLFW Error ({0}): {1}", error, description);
 	}
 
-	Window* Window::Create(const WindowProps& props)
+	std::unique_ptr<Window> Window::Create(const WindowProps& props)
 	{
-		return new GLFWWindow(props);
+		return std::make_unique<GLFWWindow>(props);
 	}
 
 	GLFWWindow::GLFWWindow(const WindowProps& props)
@@ -91,8 +93,11 @@ namespace AQC
 		}
 
 		m_Window = glfwCreateWindow((int)props.Width, (int)props.Height, m_Data.Title.c_str(), nullptr, nullptr);
+		AQC_CORE_ASSERT(m_Window, "Could not create GLFW window!");
+
 		glfwMakeContextCurrent(m_Window);
 		int status = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+		AQC_CORE_ASSERT(status, "Could not initialize Glad!");
 
 		glfwSetWindowUserPointer(m_Window, &m_Data);
 		SetVSync(true);
@@ -201,6 +206,10 @@ namespace AQC
 
 	void GLFWWindow::ShutDown()
 	{
-		glfwDestroyWindow(m_Window);
+		if (m_Window)
+		{
+			glfwDestroyWindow(m_Window);
+			m_Window = nullptr;
+		}
 	}
 }

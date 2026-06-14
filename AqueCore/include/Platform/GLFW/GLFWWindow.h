@@ -3,7 +3,7 @@
 #include "AqueCore/Core.h"
 #include "AqueCore/Window.h"
 
-class GLFWwindow;
+struct GLFWwindow;
 
 namespace AQC
 {

@@ -22,7 +22,7 @@ namespace AQC
 
 	Application::~Application()
 	{
-
+		s_Instance = nullptr;
 	}
 
 	void Application::Run()
@@ -34,11 +34,11 @@ namespace AQC
 			Renderer::SetClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 			Renderer::Clear();
 
-			for (Layer* layer : m_LayerStack)
+			for (auto& layer : m_LayerStack)
 				layer->OnUpdate();
 
 			m_ImGuiLayer->Begin();
-			for (Layer* layer : m_LayerStack)
+			for (auto& layer : m_LayerStack)
 				layer->OnImGuiRender();
 			m_ImGuiLayer->End();
 
@@ -55,7 +55,7 @@ namespace AQC
 		for (auto it = m_LayerStack.end(); it != m_LayerStack.begin();)
 		{
 			(*--it)->OnEvent(e);
-			if (e.HasHanled())
+			if (e.HasHandled())
 			{
 				break;
 			}

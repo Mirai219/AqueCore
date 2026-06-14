@@ -41,7 +41,6 @@ project "AqueCore"
     { 
         "AQC_PLATFORM_WINDOWS",
         "AQC_BUILD_DLL",
-        "SPDLOG_HEADER_ONLY",
         "GLFW_INCLUDE_NONE",
         "IMGUI_IMPL_OPENGL_LOADER_CUSTOM"
     }
@@ -62,8 +61,11 @@ project "AqueCore"
         }
 
     filter "configurations:Debug"
+        runtime "Debug"
         symbols "On"
+        defines { "AQC_ENABLE_ASSERTS" }
     filter "configurations:Release"
+        runtime "Release"
         optimize "On"
 
 project "Sandbox"
@@ -102,8 +104,11 @@ project "Sandbox"
         buildoptions { "/utf-8" }
 
     filter "configurations:Debug"
+        runtime "Debug"
         symbols "On"
+        defines { "AQC_ENABLE_ASSERTS" }
     filter "configurations:Release"
+        runtime "Release"
         optimize "On"
 
 project "glfw"
@@ -163,23 +168,12 @@ project "glfw"
 		}
     
     filter "configurations:Debug"
-	runtime "Debug"
-	symbols "on"
-
-	filter { "system:windows", "configurations:Debug-AS" }	
 		runtime "Debug"
 		symbols "on"
-		sanitize { "Address" }
-		flags { "NoRuntimeChecks", "NoIncrementalLink" }
 
 	filter "configurations:Release"
 		runtime "Release"
 		optimize "speed"
-
-    filter "configurations:Dist"
-		runtime "Release"
-		optimize "speed"
-        symbols "off"
 
 project "glad"
     kind "StaticLib"
@@ -203,6 +197,14 @@ project "glad"
     filter "system:windows"
 		buildoptions { "/utf-8" }
 
+    filter "configurations:Debug"
+        runtime "Debug"
+        symbols "on"
+
+    filter "configurations:Release"
+        runtime "Release"
+        optimize "speed"
+
 project "imgui"
     kind "StaticLib"
     location "build/generated/imgui"
@@ -220,3 +222,11 @@ project "imgui"
 
     filter "system:windows"
 		buildoptions { "/utf-8" }
+
+    filter "configurations:Debug"
+        runtime "Debug"
+        symbols "on"
+
+    filter "configurations:Release"
+        runtime "Release"
+        optimize "speed"

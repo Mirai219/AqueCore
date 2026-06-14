@@ -5,6 +5,8 @@
 #include "AqueCore/LayerStack.h"
 #include "AqueCore/ImGuiLayer.h"
 
+#include <memory>
+
 namespace AQC
 {
 	class Event;
@@ -15,6 +17,9 @@ namespace AQC
 	public:
 		Application();
 		virtual ~Application();
+
+		Application(const Application&) = delete;
+		Application& operator=(const Application&) = delete;
 
 		void Run();
 
@@ -30,7 +35,7 @@ namespace AQC
 
 	private:
 		bool m_Running = true;
-		Window* m_Window;
+		std::unique_ptr<Window> m_Window;
 		static Application* s_Instance;
 		LayerStack m_LayerStack;
 		ImGuiLayer* m_ImGuiLayer;

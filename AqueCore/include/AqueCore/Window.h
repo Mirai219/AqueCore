@@ -4,6 +4,7 @@
 
 #include <string>
 #include <functional>
+#include <memory>
 
 namespace AQC
 {
@@ -23,7 +24,7 @@ namespace AQC
 	{
 	public:
 		using EventCallbackFn = std::function<void(Event&)>;
-		static Window* Create(const WindowProps& prop = WindowProps());
+		static std::unique_ptr<Window> Create(const WindowProps& prop = WindowProps());
 		virtual ~Window() {};
 
 		virtual void OnUpdate() = 0;

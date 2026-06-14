@@ -24,7 +24,7 @@ namespace AQC
 		EventCategoryInput			= BIT(2),
 		EventCategoryKeyboard		= BIT(3),
 		EventCategoryMouse			= BIT(4),
-		EventCategoryMouseButton	= BIT(4),
+		EventCategoryMouseButton	= BIT(5),
 	};
 
 	#define EVENT_CLASS_TYPE(type) \
@@ -45,7 +45,7 @@ namespace AQC
 		inline bool IsInCategory(EventCategory category) const { return GetCategoryFlags() & category; }
 		virtual ~Event() = default;
 
-		inline bool HasHanled() { return m_Handled; }
+		inline bool HasHandled() const { return m_Handled; }
 
 	protected:
 		bool m_Handled = false;
