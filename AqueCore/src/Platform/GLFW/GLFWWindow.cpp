@@ -133,19 +133,19 @@ namespace AQC
 					{
 					case GLFW_PRESS:
 					{
-						KeyPressedEvent e(GLFWKeyToAqureKey(key), 0);
+						KeyPressedEvent e(GLFWKeyToAqueKey(key), 0);
 						data.EventCallback(e);
 						break;
 					}
 					case GLFW_RELEASE:
 					{
-						KeyReleasedEvent e(GLFWKeyToAqureKey(key));
+						KeyReleasedEvent e(GLFWKeyToAqueKey(key));
 						data.EventCallback(e);
 						break;
 					}
 					case GLFW_REPEAT:
 					{
-						KeyPressedEvent e(GLFWKeyToAqureKey(key), 1);
+						KeyPressedEvent e(GLFWKeyToAqueKey(key), 1);
 						data.EventCallback(e);
 						break;
 					}
@@ -169,13 +169,13 @@ namespace AQC
 					{
 					case GLFW_PRESS:
 					{
-						MouseButtonPressedEvent e(GLFWMouseButtonToAqure(button));
+						MouseButtonPressedEvent e(GLFWMouseButtonToAque(button));
 						data.EventCallback(e);
 						break;
 					}
 					case GLFW_RELEASE:
 					{
-						MouseButtonReleasedEvent e(GLFWMouseButtonToAqure(button));
+						MouseButtonReleasedEvent e(GLFWMouseButtonToAque(button));
 						data.EventCallback(e);
 						break;
 					}

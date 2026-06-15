@@ -5,7 +5,7 @@
 
 namespace AQC {
 
-    inline MouseButton GLFWMouseButtonToAqure(int button)
+    inline MouseButton GLFWMouseButtonToAque(int button)
     {
         switch (button)
         {
@@ -23,7 +23,7 @@ namespace AQC {
             return MouseButton::Button0;
         }
     }
-    inline int AqureMouseButtonToGLFW(MouseButton button)
+    inline int AqueMouseButtonToGLFW(MouseButton button)
     {
         switch (button)
         {

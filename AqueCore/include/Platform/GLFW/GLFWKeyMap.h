@@ -4,7 +4,7 @@
 #include "AqueCore/KeyCodes.h"
 
 namespace AQC {
-    inline int AqureKeyToGLFWKey(KeyCode key)
+    inline int AqueKeyToGLFWKey(KeyCode key)
     {
         switch (key)
         {
@@ -149,7 +149,7 @@ namespace AQC {
         }
 
     }
-    inline KeyCode GLFWKeyToAqureKey(int glfwKey)
+    inline KeyCode GLFWKeyToAqueKey(int glfwKey)
     {
         switch (glfwKey)
         {

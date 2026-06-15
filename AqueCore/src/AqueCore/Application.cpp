@@ -4,6 +4,8 @@
 #include "AqueCore/Log.h"
 #include "AqueCore/Renderer/Renderer.h"
 
+#include "AqueCore/Input.h"
+
 namespace AQC
 {
 	Application* Application::s_Instance = nullptr;
@@ -36,6 +38,9 @@ namespace AQC
 
 			for (auto& layer : m_LayerStack)
 				layer->OnUpdate();
+
+			auto [x, y] = Input::GetMousePosition();
+			AQC_TRACE("Mouse Position: ({0}, {1})", x, y);
 
 			m_ImGuiLayer->Begin();
 			for (auto& layer : m_LayerStack)
