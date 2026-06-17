@@ -8,9 +8,9 @@
 #include "Platform/GLFW/GLFWMouseMap.h"
 
 #include <GLFW/glfw3.h>
-#include <glad/glad.h>
 
 #include <memory>
+#include "Platform/OpenGL/OpenGLContext.h"
 
 namespace AQC
 {
@@ -38,7 +38,8 @@ namespace AQC
 
 	void GLFWWindow::OnUpdate()
 	{
-
+		glfwPollEvents();
+		SwapBuffers();
 	}
 
 	void GLFWWindow::PollEvents()
@@ -48,7 +49,7 @@ namespace AQC
 
 	void GLFWWindow::SwapBuffers()
 	{
-		glfwSwapBuffers(m_Window);
+		m_Context->SwapBuffers();
 	}
 
 	bool GLFWWindow::IsVSync() const
@@ -84,6 +85,7 @@ namespace AQC
 
 		AQC_CORE_INFO("Creating Window {0} ({1}, {2})", props.Title, props.Width, props.Height);
 
+
 		if (!s_GLFWInitialized) {
 			int success = glfwInit();
 			AQC_CORE_ASSERT(success, "Could not initialize GLFW!");
@@ -95,9 +97,8 @@ namespace AQC
 		m_Window = glfwCreateWindow((int)props.Width, (int)props.Height, m_Data.Title.c_str(), nullptr, nullptr);
 		AQC_CORE_ASSERT(m_Window, "Could not create GLFW window!");
 
-		glfwMakeContextCurrent(m_Window);
-		int status = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
-		AQC_CORE_ASSERT(status, "Could not initialize Glad!");
+		m_Context = std::make_unique<OpenGLContext>(m_Window);
+		m_Context->Init();
 
 		glfwSetWindowUserPointer(m_Window, &m_Data);
 		SetVSync(true);
@@ -206,6 +207,8 @@ namespace AQC
 
 	void GLFWWindow::ShutDown()
 	{
+		m_Context.reset();
+
 		if (m_Window)
 		{
 			glfwDestroyWindow(m_Window);

@@ -2,6 +2,9 @@
 
 #include "AqueCore/Core.h"
 #include "AqueCore/Window.h"
+#include "AqueCore/Renderer/GraphicsContext.h"
+
+#include <memory>
 
 struct GLFWwindow;
 
@@ -29,11 +32,10 @@ namespace AQC
 		void* GetNativeWindow() const override;
 
 	private:
+		GLFWwindow* m_Window = nullptr;
+		std::unique_ptr<GraphicsContext> m_Context;
 		void Init(const WindowProps& props) override;
 		void ShutDown() override;
-
-	private:
-		GLFWwindow* m_Window;
 
 		struct WindowData {
 			std::string	Title;

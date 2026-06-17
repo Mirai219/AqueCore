@@ -4,8 +4,6 @@
 #include "AqueCore/Log.h"
 #include "AqueCore/Renderer/Renderer.h"
 
-#include "AqueCore/Input.h"
-
 namespace AQC
 {
 	Application* Application::s_Instance = nullptr;
@@ -31,23 +29,18 @@ namespace AQC
 	{
 		while (m_Running)
 		{
-			m_Window->PollEvents();
-
 			Renderer::SetClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 			Renderer::Clear();
 
 			for (auto& layer : m_LayerStack)
 				layer->OnUpdate();
 
-			auto [x, y] = Input::GetMousePosition();
-			AQC_TRACE("Mouse Position: ({0}, {1})", x, y);
-
 			m_ImGuiLayer->Begin();
 			for (auto& layer : m_LayerStack)
 				layer->OnImGuiRender();
 			m_ImGuiLayer->End();
 
-			m_Window->SwapBuffers();
+			m_Window->OnUpdate();
 		}
 	}
 
