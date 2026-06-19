@@ -37,4 +37,11 @@ namespace AQC
 	{
 		s_RendererAPI->Clear();
 	}
+
+	void Renderer::Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray)
+	{
+		shader->Bind();
+		vertexArray->Bind();
+		s_RendererAPI->DrawIndexed(vertexArray);
+	}
 }

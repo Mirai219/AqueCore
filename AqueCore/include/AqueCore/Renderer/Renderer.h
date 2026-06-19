@@ -2,6 +2,8 @@
 
 #include <memory>
 #include "AqueCore/Renderer/RendererAPI.h"
+#include "AqueCore/Renderer/Shader.h"
+#include "AqueCore/Renderer/VertexArray.h"
 
 namespace AQC
 {
@@ -15,6 +17,7 @@ namespace AQC
 
 		static void SetClearColor(float r, float g, float b, float a);
 		static void Clear();
+		static void Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray);
 
 	private:
 		static std::unique_ptr<RendererAPI> s_RendererAPI;
