@@ -4,11 +4,16 @@
 #include "AqueCore/Renderer/Renderer.h"
 #include "AqueCore/Renderer/Shader.h"
 #include "AqueCore/Renderer/VertexArray.h"
+#include "AqueCore/Utils/UTF8.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
 #include <memory>
+
+#ifdef DrawText
+#undef DrawText
+#endif
 
 namespace AQC
 {
@@ -54,10 +59,13 @@ namespace AQC
 			uniform sampler2D u_Texture;
 			uniform vec4 u_Tint;
 			uniform float u_Tiling;
+			uniform vec2 u_UVMin;
+			uniform vec2 u_UVMax;
 
 			void main()
 			{
-				color = texture(u_Texture, v_TexCoord * u_Tiling) * u_Tint;
+				vec2 uv = mix(u_UVMin, u_UVMax, v_TexCoord * u_Tiling);
+				color = texture(u_Texture, uv) * u_Tint;
 			}
 		)";
 
@@ -134,6 +142,56 @@ namespace AQC
 		DrawQuad(transform, sprite.Texture, sprite.Color, sprite.Tiling);
 	}
 
+	void Renderer2D::DrawText(
+		const Ref<Font>& font,
+		const std::string& text,
+		const glm::vec2& position,
+		const glm::vec4& color,
+		float scale
+	)
+	{
+		if (!s_Data || !font || text.empty())
+			return;
+
+		const Ref<Texture2D>& atlas = font->GetAtlas();
+		if (!atlas)
+			return;
+
+		const float baseline = position.y - font->GetAscent() * scale;
+		float penX = position.x;
+
+		for (uint32_t codepoint : UTF8::Decode(text))
+		{
+			const Glyph glyph = font->GetGlyph(codepoint);
+			if (!glyph.Valid)
+				continue;
+
+			if (glyph.Size.x > 0.0f && glyph.Size.y > 0.0f)
+			{
+				const float width = glyph.Size.x * scale;
+				const float height = glyph.Size.y * scale;
+				const float x = penX + glyph.Bearing.x * scale;
+				const float top = baseline + glyph.Bearing.y * scale;
+				const glm::vec2 center(x + width * 0.5f, top - height * 0.5f);
+
+				glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(center.x, center.y, 0.0f));
+				transform = glm::scale(transform, glm::vec3(width, height, 1.0f));
+
+				DrawQuad(transform, atlas, color, 1.0f, glyph.UVMin, glyph.UVMax);
+			}
+
+			penX += glyph.Advance * scale;
+		}
+	}
+
+	glm::vec2 Renderer2D::MeasureText(const Ref<Font>& font, const std::string& text, float scale)
+	{
+		if (!font)
+			return glm::vec2(0.0f);
+
+		return font->MeasureText(text, scale);
+	}
+
 	void Renderer2D::ResetStats()
 	{
 		if (!s_Data)
@@ -152,7 +210,9 @@ namespace AQC
 		const glm::mat4& transform,
 		const Ref<Texture2D>& texture,
 		const glm::vec4& tint,
-		float tiling
+		float tiling,
+		const glm::vec2& uvMin,
+		const glm::vec2& uvMax
 	)
 	{
 		if (!s_Data)
@@ -165,6 +225,8 @@ namespace AQC
 		s_Data->QuadShader->SetMat4("u_Transform", glm::value_ptr(transform));
 		s_Data->QuadShader->SetFloat4("u_Tint", tint.x, tint.y, tint.z, tint.w);
 		s_Data->QuadShader->SetFloat("u_Tiling", tiling);
+		s_Data->QuadShader->SetFloat2("u_UVMin", uvMin.x, uvMin.y);
+		s_Data->QuadShader->SetFloat2("u_UVMax", uvMax.x, uvMax.y);
 		s_Data->QuadShader->SetInt("u_Texture", 0);
 
 		textureToUse->Bind(0);

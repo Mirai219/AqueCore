@@ -8,6 +8,7 @@ set(AQUE_REQUIRED_VENDOR_FILES
     "${AQUE_VENDOR_DIR}/imgui/imgui.h"
     "${AQUE_VENDOR_DIR}/glad/src/glad.c"
     "${AQUE_VENDOR_DIR}/glm/glm/glm.hpp"
+    "${AQUE_VENDOR_DIR}/freetype/include/ft2build.h"
 )
 
 foreach(vendor_file IN LISTS AQUE_REQUIRED_VENDOR_FILES)
@@ -82,6 +83,27 @@ if(NOT TARGET glm::glm)
     )
     add_library(glm::glm ALIAS aque_glm)
     set_target_properties(aque_glm PROPERTIES FOLDER "ThirdParty")
+endif()
+
+# ---------------------------------------------------------------------------
+# FreeType
+# ---------------------------------------------------------------------------
+set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+set(FT_ENABLE_ERROR_STRINGS ON CACHE BOOL "" FORCE)
+set(SKIP_INSTALL_ALL ON CACHE BOOL "" FORCE)
+
+add_subdirectory(
+    "${AQUE_VENDOR_DIR}/freetype"
+    "${CMAKE_BINARY_DIR}/_deps/freetype-build"
+    EXCLUDE_FROM_ALL
+)
+
+if(TARGET freetype)
+    aqc_mark_third_party(freetype)
 endif()
 
 # ---------------------------------------------------------------------------

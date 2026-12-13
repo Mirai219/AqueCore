@@ -98,6 +98,11 @@ namespace AQC
 		glUniform1f(GetUniformLocation(name), value);
 	}
 
+	void OpenGLShader::SetFloat2(const std::string& name, float x, float y)
+	{
+		glUniform2f(GetUniformLocation(name), x, y);
+	}
+
 	void OpenGLShader::SetFloat4(const std::string& name, float x, float y, float z, float w)
 	{
 		glUniform4f(GetUniformLocation(name), x, y, z, w);

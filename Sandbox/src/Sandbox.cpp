@@ -13,6 +13,10 @@ public:
 		AQC::AssetManager::Init("assets");
 		m_Background = AQC::AssetManager::LoadTexture("checker.png");
 		m_Character = AQC::AssetManager::LoadTexture("character.png");
+		m_Font = AQC::Font::Create("assets/fonts/NotoSansSC-Demo.otf", 48.0f);
+
+		if (!m_Font)
+			AQC_CORE_ERROR("Failed to load demo font");
 
 		m_PerspectiveCamera.SetPosition(glm::vec3(960.0f, 540.0f, 1500.0f));
 		m_PerspectiveCamera.SetTarget(glm::vec3(960.0f, 540.0f, 0.0f));
@@ -73,6 +77,31 @@ public:
 		character.Color = glm::vec4(0.85f, 0.85f, 1.0f, 1.0f);
 		AQC::Renderer2D::DrawSprite(character);
 
+		AQC::Renderer2D::DrawQuad(
+			glm::vec2(960.0f, 900.0f),
+			glm::vec2(1800.0f, 230.0f),
+			glm::vec4(0.0f, 0.0f, 0.0f, 0.55f)
+		);
+
+		if (m_Font)
+		{
+			AQC::Renderer2D::DrawText(
+				m_Font,
+				"Hello AqueCore",
+				glm::vec2(120.0f, 1000.0f),
+				glm::vec4(1.0f),
+				m_TextScale
+			);
+
+			AQC::Renderer2D::DrawText(
+				m_Font,
+				"你好，世界！视觉小说引擎",
+				glm::vec2(120.0f, 910.0f),
+				glm::vec4(1.0f, 0.9f, 0.4f, 1.0f),
+				m_TextScale
+			);
+		}
+
 		AQC::Renderer2D::EndScene();
 	}
 
@@ -98,6 +127,29 @@ public:
 		ImGui::Separator();
 		ImGui::Text("Background: %ux%u", m_Background->GetWidth(), m_Background->GetHeight());
 		ImGui::Text("Character: %ux%u", m_Character->GetWidth(), m_Character->GetHeight());
+		ImGui::Separator();
+
+		if (m_Font)
+		{
+			const AQC::Ref<AQC::Texture2D>& atlas = m_Font->GetAtlas();
+			ImGui::Text(
+				"Font: %.0f px, atlas %ux%u, glyphs %u",
+				m_Font->GetPixelHeight(),
+				atlas->GetWidth(),
+				atlas->GetHeight(),
+				static_cast<unsigned>(m_Font->GetGlyphCount())
+			);
+			ImGui::Text("Ascent: %.1f  Descent: %.1f", m_Font->GetAscent(), m_Font->GetDescent());
+
+			const glm::vec2 textSize = AQC::Renderer2D::MeasureText(
+				m_Font,
+				"你好，世界！视觉小说引擎",
+				m_TextScale
+			);
+			ImGui::Text("Chinese line: %.1f x %.1f", textSize.x, textSize.y);
+			ImGui::SliderFloat("Text scale", &m_TextScale, 0.5f, 2.0f);
+		}
+
 		ImGui::Text("Time: %.2f s  FPS: %.1f", m_Time, ImGui::GetIO().Framerate);
 		ImGui::End();
 	}
@@ -111,9 +163,11 @@ private:
 
 	AQC::Ref<AQC::Texture2D> m_Background;
 	AQC::Ref<AQC::Texture2D> m_Character;
+	AQC::Ref<AQC::Font> m_Font;
 
 	AQC::ViewportRect m_Viewport;
 	bool m_UsePerspective = false;
+	float m_TextScale = 1.0f;
 	float m_Time = 0.0f;
 };
 

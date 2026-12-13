@@ -1,15 +1,15 @@
 # AqueCore 引擎路线图
 
-> 版本：v0.3
+> 版本：v0.4
 > 更新：2026-12-13
-> 当前阶段：R1.1a / R1.1b 已完成，准备进入 R1.2
+> 当前阶段：R1.2a 已完成，准备进入 R1.2b
 > 目标：通用 2D 引擎 + 内置编辑器；视觉小说是第一个完整 vertical slice
 
 ## 摘要
 
 - **产品**：通用 2D 引擎 + 内置编辑器；VN 是第一个完整模块/模板，不是引擎的全部。
 - **路线**：R0 平台 → R1 2D/文本 → R2 场景/序列化 → R3 编辑器 → R4 Play/Undo → R5 VN → R6 构建 → R7 通用化。
-- **当前**：R0 完成，R1.1a 完成（Timestep + Texture2D），R1.1b 完成（Renderer2D + 正交/透视相机 + letterbox + AssetManager）；下一步是 R1.2 文本系统。
+- **当前**：R0 完成，R1.1a / R1.1b 完成；R1.2a 完成（FreeType、UTF-8、单行文本）；下一步是 R1.2b（换行与打字机）。
 - **完成线**：不改 C++，在编辑器里做完并发布一部 30 分钟 VN。
 - **原则**：用 SampleVN 驱动开发，v1.0 之前不做 3D、跨平台、完整 ECS。
 
@@ -89,13 +89,14 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | 渲染基础 | Shader、VertexBuffer、IndexBuffer、VertexArray、基础绘制 |
 | 2D 渲染 | Renderer2D、正交相机、透视相机、Sprite、draw call / quad 统计 |
 | 资源与画面 | Timestep、Texture2D + stb_image、AssetManager 缓存、1920×1080 虚拟分辨率 + letterbox |
+| 文本 | FreeType、OFL 字体子集、UTF-8 解码、Font/FontAtlas、Renderer2D::DrawText、MeasureText |
 | 示例 | Sandbox 绘制背景 + 两个立绘，支持正交/透视相机切换和调试面板 |
 
 ### 主要缺口
 
 | 缺口 | 影响 |
 | --- | --- |
-| 没有文本系统 | 无法显示中文对白 |
+| 没有文本排版 | 没有自动换行、打字机、富文本和对话框 UI |
 | 没有音频 | 没有 BGM / 音效 / 语音 |
 | 没有资源热重载 / GUID | 改资源要重启，编辑器无法稳定引用资源 |
 | 没有场景模型和序列化 | 编辑器没有可编辑的数据 |
@@ -116,7 +117,7 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | **R6** | 构建发布 | 独立 Player、资源打包、一键 Build |
 | **R7** | 通用化 | 动画、UI 系统、预制体、本地化、插件、脚本扩展 |
 
-当前位置：**R0 完成，R1.1a 完成，R1.1b 完成，R1.2 未开始**。
+当前位置：**R0、R1.1a、R1.1b、R1.2a 完成，R1.2b 未开始**。
 
 ## 5. 阶段详情
 
@@ -182,27 +183,45 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 - 可以在正交相机和透视相机之间切换；
 - Debug / Release 都构建通过。
 
-#### R1.2 文本系统
+#### R1.2a 字体与单行文本（已完成）
 
 交付：
 
-- `Font`：加载 TTF/OTF（中文推荐 Noto Sans SC / Source Han Sans，注意授权）；
-- UTF-8 解码、字形图集、缺字回退；
+- 引入 FreeType（submodule，tag `VER-2-13-3`）；
+- `Font` / `FontAtlas`：加载 TTF/OTF，动态光栅化字形；
+- UTF-8 解码，非法序列替换为 U+FFFD；
+- `Renderer2D::DrawText` / `MeasureText`；
+- `Texture2D::SetSubData`，按字形增量更新图集；
+- 示例使用 Noto Sans SC 的 OFL 子集（`assets/fonts`），附带许可证；
+- 在 Sandbox 中绘制英文和中文。
+
+验收：
+
+- 中英文文字方向正确、无缺字；
+- 可调整文字缩放和颜色；
+- Debug / Release 都构建通过。
+
+注意：
+
+- 目前每个字形一次 draw call，不做批处理；
+- 只支持单行文本，不做换行、打字机、富文本；
+- 示例字体是子集，正式项目需替换完整中文字体。
+
+#### R1.2b 文本排版（下一步）
+
+交付：
+
 - 中文自动换行，避免标点出现在行首/行尾；
+- 多行文本和行高控制；
 - 打字机效果；
-- 基础文本绘制 API。
+- 对话框 UI 基础（名字、正文、继续指示）；
+- 文本批处理，减少 draw call。
 
 验收：
 
 - 500 字以上中文对白正确换行；
-- 没有缺字；
-- 窗口缩放后字号正确；
-- 打字机速度可配置。
-
-注意：
-
-- C++20 的 `u8"..."` 类型是 `char8_t*`，接 ImGui/FreeType 时需要转换；
-- ImGui 字体图集可以用于原型，但最终游戏文本建议自绘，方便控制排版和动画。
+- 打字机速度可配置；
+- 文本绘制 draw call 明显少于逐字绘制。
 
 ### R2：场景与序列化
 
@@ -463,8 +482,9 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 - [x] `AssetManager` + `assets/` 目录规范。
 - [ ] F1 切换 ImGui 调试面板，移除常驻 demo。
 - [x] SampleVN：背景 + 立绘。
-- [ ] SampleVN：中文对白（依赖 R1.2）。
-- [ ] R1.2：字体、UTF-8、中文换行、打字机。
+- [ ] SampleVN：中文对白（依赖 R1.2b）。
+- [x] R1.2a：FreeType、字体加载、UTF-8、单行文本。
+- [ ] R1.2b：中文换行、对话框、打字机、文本批处理。
 
 ## 10. 非目标与反模式
 
@@ -513,3 +533,4 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 | 2026-12-13 | v0.1 | 初始路线图：通用 2D 引擎 + 编辑器，VN 作为首个 vertical slice |
 | 2026-12-13 | v0.2 | 完成 R1.1a：Timestep、Texture2D + stb_image、全屏纹理示例 |
 | 2026-12-13 | v0.3 | 完成 R1.1b：GLM、正交/透视相机、Renderer2D、letterbox、AssetManager |
+| 2026-12-13 | v0.4 | 完成 R1.2a：FreeType、UTF-8、Font/FontAtlas、单行文本绘制 |

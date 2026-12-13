@@ -122,6 +122,45 @@ namespace AQC
 		);
 	}
 
+	void OpenGLTexture2D::SetSubData(int x, int y, int width, int height, const void* data)
+	{
+		if (!data)
+		{
+			AQC_CORE_ERROR("Texture2D::SetSubData received null data");
+			return;
+		}
+
+		if (x < 0 || y < 0 || width <= 0 || height <= 0 ||
+			x + width > static_cast<int>(m_Width) ||
+			y + height > static_cast<int>(m_Height))
+		{
+			AQC_CORE_ERROR(
+				"Texture2D::SetSubData region out of bounds: ({0},{1}) {2}x{3}, texture {4}x{5}",
+				x,
+				y,
+				width,
+				height,
+				m_Width,
+				m_Height
+			);
+			return;
+		}
+
+		glBindTexture(GL_TEXTURE_2D, m_RendererID);
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+		glTexSubImage2D(
+			GL_TEXTURE_2D,
+			0,
+			x,
+			y,
+			width,
+			height,
+			GL_RGBA,
+			GL_UNSIGNED_BYTE,
+			data
+		);
+	}
+
 	Ref<Texture2D> Texture2D::Create(uint32_t width, uint32_t height)
 	{
 		return std::make_shared<OpenGLTexture2D>(width, height);

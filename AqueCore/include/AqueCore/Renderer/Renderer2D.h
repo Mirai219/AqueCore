@@ -1,13 +1,19 @@
 #pragma once
 
+#ifdef DrawText
+#undef DrawText
+#endif
+
 #include "AqueCore/Core.h"
 #include "AqueCore/Renderer/Camera.h"
+#include "AqueCore/Renderer/Font.h"
 #include "AqueCore/Renderer/Sprite.h"
 #include "AqueCore/Renderer/Texture.h"
 
 #include <glm/glm.hpp>
 
 #include <cstdint>
+#include <string>
 
 namespace AQC
 {
@@ -35,6 +41,18 @@ namespace AQC
 			float tiling = 1.0f
 		);
 		static void DrawSprite(const Sprite& sprite);
+		static void DrawText(
+			const Ref<Font>& font,
+			const std::string& text,
+			const glm::vec2& position,
+			const glm::vec4& color = glm::vec4(1.0f),
+			float scale = 1.0f
+		);
+		static glm::vec2 MeasureText(
+			const Ref<Font>& font,
+			const std::string& text,
+			float scale = 1.0f
+		);
 
 		static void ResetStats();
 		static const Statistics& GetStats();
@@ -44,7 +62,9 @@ namespace AQC
 			const glm::mat4& transform,
 			const Ref<Texture2D>& texture,
 			const glm::vec4& tint,
-			float tiling
+			float tiling,
+			const glm::vec2& uvMin = glm::vec2(0.0f),
+			const glm::vec2& uvMax = glm::vec2(1.0f)
 		);
 	};
 }

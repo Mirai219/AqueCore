@@ -11,6 +11,7 @@
 
 #include "AqueCore/Renderer/Buffer.h"
 #include "AqueCore/Renderer/Camera.h"
+#include "AqueCore/Renderer/Font.h"
 #include "AqueCore/Renderer/OrthographicCamera.h"
 #include "AqueCore/Renderer/PerspectiveCamera.h"
 #include "AqueCore/Renderer/Renderer.h"
@@ -20,5 +21,7 @@
 #include "AqueCore/Renderer/Texture.h"
 #include "AqueCore/Renderer/VertexArray.h"
 #include "AqueCore/Renderer/Viewport.h"
+
+#include "AqueCore/Utils/UTF8.h"
 
 #include "AqueCore/EntryPoint.h"

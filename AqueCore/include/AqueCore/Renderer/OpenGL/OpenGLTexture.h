@@ -17,6 +17,7 @@ namespace AQC
 
 		void Bind(uint32_t slot = 0) const override;
 		void SetData(const void* data, uint32_t size) override;
+		void SetSubData(int x, int y, int width, int height, const void* data) override;
 
 	private:
 		std::string m_Path;

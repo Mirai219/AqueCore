@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.24)
 
 project(AqueEngine VERSION 0.1.0 LANGUAGES C CXX)
 
+# FreeType's upstream CMake project still declares compatibility with 3.5.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.0)
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
+endif()
+
 if(NOT WIN32)
     message(FATAL_ERROR "AqueCore only supports Windows.")
 endif()

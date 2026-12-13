@@ -6,6 +6,8 @@ add_library(AqueCore STATIC
     src/AqueCore/Log.cpp
 
     src/AqueCore/Asset/AssetManager.cpp
+    src/AqueCore/Renderer/Font.cpp
+    src/AqueCore/Utils/UTF8.cpp
 
     src/AqueCore/ImGui/imgui_impl_glfw.cpp
     src/AqueCore/ImGui/imgui_impl_opengl3.cpp
@@ -56,6 +58,7 @@ target_link_libraries(AqueCore
         imgui::imgui
         spdlog::spdlog_header_only
         glm::glm
+        freetype
         opengl32
 )
 
