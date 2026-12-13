@@ -22,8 +22,24 @@ namespace AQC {
         Middle = Button2
     };
 
+    inline const char* MouseButtonToString(MouseButton button)
+    {
+        switch (button)
+        {
+        case MouseButton::Left:    return "Left";
+        case MouseButton::Right:   return "Right";
+        case MouseButton::Middle:  return "Middle";
+        case MouseButton::Button3: return "Button3";
+        case MouseButton::Button4: return "Button4";
+        case MouseButton::Button5: return "Button5";
+        case MouseButton::Button6: return "Button6";
+        case MouseButton::Button7: return "Button7";
+        default:                   return "Unknown";
+        }
+    }
+
     inline std::ostream& operator<<(std::ostream& os, MouseButton button)
     {
-        return os << static_cast<uint8_t>(button);
+        return os << MouseButtonToString(button);
     }
 }
