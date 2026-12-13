@@ -85,7 +85,7 @@ public:
 
 		if (m_Font)
 		{
-			AQC::Renderer2D::DrawText(
+			AQC::Renderer2D::DrawString(
 				m_Font,
 				"Hello AqueCore",
 				glm::vec2(120.0f, 1000.0f),
@@ -93,7 +93,7 @@ public:
 				m_TextScale
 			);
 
-			AQC::Renderer2D::DrawText(
+			AQC::Renderer2D::DrawString(
 				m_Font,
 				"你好，世界！视觉小说引擎",
 				glm::vec2(120.0f, 910.0f),

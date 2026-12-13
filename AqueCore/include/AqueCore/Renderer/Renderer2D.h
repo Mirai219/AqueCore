@@ -1,9 +1,5 @@
 #pragma once
 
-#ifdef DrawText
-#undef DrawText
-#endif
-
 #include "AqueCore/Core.h"
 #include "AqueCore/Renderer/Camera.h"
 #include "AqueCore/Renderer/Font.h"
@@ -41,7 +37,7 @@ namespace AQC
 			float tiling = 1.0f
 		);
 		static void DrawSprite(const Sprite& sprite);
-		static void DrawText(
+		static void DrawString(
 			const Ref<Font>& font,
 			const std::string& text,
 			const glm::vec2& position,

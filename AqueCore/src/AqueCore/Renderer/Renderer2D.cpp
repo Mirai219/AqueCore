@@ -11,10 +11,6 @@
 
 #include <memory>
 
-#ifdef DrawText
-#undef DrawText
-#endif
-
 namespace AQC
 {
 	struct Renderer2DData
@@ -142,7 +138,7 @@ namespace AQC
 		DrawQuad(transform, sprite.Texture, sprite.Color, sprite.Tiling);
 	}
 
-	void Renderer2D::DrawText(
+	void Renderer2D::DrawString(
 		const Ref<Font>& font,
 		const std::string& text,
 		const glm::vec2& position,

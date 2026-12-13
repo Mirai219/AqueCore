@@ -89,7 +89,7 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | 渲染基础 | Shader、VertexBuffer、IndexBuffer、VertexArray、基础绘制 |
 | 2D 渲染 | Renderer2D、正交相机、透视相机、Sprite、draw call / quad 统计 |
 | 资源与画面 | Timestep、Texture2D + stb_image、AssetManager 缓存、1920×1080 虚拟分辨率 + letterbox |
-| 文本 | FreeType、OFL 字体子集、UTF-8 解码、Font/FontAtlas、Renderer2D::DrawText、MeasureText |
+| 文本 | FreeType、OFL 字体子集、UTF-8 解码、Font/FontAtlas、Renderer2D::DrawString、MeasureText |
 | 示例 | Sandbox 绘制背景 + 两个立绘，支持正交/透视相机切换和调试面板 |
 
 ### 主要缺口
@@ -190,7 +190,7 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 - 引入 FreeType（submodule，tag `VER-2-13-3`）；
 - `Font` / `FontAtlas`：加载 TTF/OTF，动态光栅化字形；
 - UTF-8 解码，非法序列替换为 U+FFFD；
-- `Renderer2D::DrawText` / `MeasureText`；
+- `Renderer2D::DrawString` / `MeasureText`；
 - `Texture2D::SetSubData`，按字形增量更新图集；
 - 示例使用 Noto Sans SC 的 OFL 子集（`assets/fonts`），附带许可证；
 - 在 Sandbox 中绘制英文和中文。
