@@ -45,8 +45,13 @@ namespace AQC
 
 	void Renderer::Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray)
 	{
+		Submit(shader, vertexArray, vertexArray->GetIndexBuffer()->GetCount());
+	}
+
+	void Renderer::Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray, uint32_t indexCount)
+	{
 		shader->Bind();
 		vertexArray->Bind();
-		s_RendererAPI->DrawIndexed(vertexArray);
+		s_RendererAPI->DrawIndexed(vertexArray, indexCount);
 	}
 }

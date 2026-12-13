@@ -12,5 +12,6 @@ namespace AQC
 		void SetClearColor(float r, float g, float b, float a) override;
 		void Clear() override;
 		void DrawIndexed(const Ref<VertexArray>& vertexArray) override;
+		void DrawIndexed(const Ref<VertexArray>& vertexArray, uint32_t indexCount) override;
 	};
 }

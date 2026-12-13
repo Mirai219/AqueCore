@@ -4,11 +4,14 @@
 #include "AqueCore/Renderer/Camera.h"
 #include "AqueCore/Renderer/Font.h"
 #include "AqueCore/Renderer/Sprite.h"
+#include "AqueCore/Renderer/TextLayout.h"
 #include "AqueCore/Renderer/Texture.h"
 
 #include <glm/glm.hpp>
 
+#include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <string>
 
 namespace AQC
@@ -44,6 +47,12 @@ namespace AQC
 			const glm::vec4& color = glm::vec4(1.0f),
 			float scale = 1.0f
 		);
+		static void DrawTextLayout(
+			const TextLayout& layout,
+			const glm::vec2& position,
+			const glm::vec4& color = glm::vec4(1.0f),
+			std::size_t visibleGlyphs = std::numeric_limits<std::size_t>::max()
+		);
 		static glm::vec2 MeasureText(
 			const Ref<Font>& font,
 			const std::string& text,
@@ -62,5 +71,14 @@ namespace AQC
 			const glm::vec2& uvMin = glm::vec2(0.0f),
 			const glm::vec2& uvMax = glm::vec2(1.0f)
 		);
+		static void SubmitTextQuad(
+			const glm::vec2& min,
+			const glm::vec2& max,
+			const glm::vec2& uvMin,
+			const glm::vec2& uvMax,
+			const glm::vec4& color,
+			const Ref<Texture2D>& atlas
+		);
+		static void FlushText();
 	};
 }

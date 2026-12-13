@@ -19,6 +19,7 @@ namespace AQC
 		static void Clear();
 		static void SetViewport(int x, int y, int width, int height);
 		static void Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray);
+		static void Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray, uint32_t indexCount);
 
 	private:
 		static std::unique_ptr<RendererAPI> s_RendererAPI;

@@ -7,6 +7,7 @@ add_library(AqueCore STATIC
 
     src/AqueCore/Asset/AssetManager.cpp
     src/AqueCore/Renderer/Font.cpp
+    src/AqueCore/Renderer/TextLayout.cpp
     src/AqueCore/Utils/UTF8.cpp
 
     src/AqueCore/ImGui/imgui_impl_glfw.cpp

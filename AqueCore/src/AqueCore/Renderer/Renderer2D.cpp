@@ -9,15 +9,34 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <algorithm>
 #include <memory>
+#include <vector>
 
 namespace AQC
 {
+	struct TextVertex
+	{
+		glm::vec3 Position{ 0.0f };
+		glm::vec2 TexCoord{ 0.0f };
+		glm::vec4 Color{ 1.0f };
+	};
+
+	static constexpr uint32_t MaxTextQuads = 4096;
+
 	struct Renderer2DData
 	{
 		Ref<Shader> QuadShader;
 		Ref<VertexArray> QuadVertexArray;
 		Ref<Texture2D> WhiteTexture;
+
+		Ref<Shader> TextShader;
+		Ref<VertexArray> TextVertexArray;
+		Ref<VertexBuffer> TextVertexBuffer;
+		Ref<Texture2D> TextAtlas;
+		std::vector<TextVertex> TextVertices;
+		uint32_t TextQuadCount = 0;
+
 		glm::mat4 ViewProjection{ 1.0f };
 		Renderer2D::Statistics Stats;
 	};
@@ -91,6 +110,73 @@ namespace AQC
 		s_Data->WhiteTexture = Texture2D::Create(1, 1);
 		const uint32_t whitePixel = 0xFFFFFFFF;
 		s_Data->WhiteTexture->SetData(&whitePixel, sizeof(whitePixel));
+
+		const std::string textVertexSrc = R"(
+			#version 330 core
+
+			layout(location = 0) in vec3 a_Position;
+			layout(location = 1) in vec2 a_TexCoord;
+			layout(location = 2) in vec4 a_Color;
+
+			uniform mat4 u_ViewProjection;
+
+			out vec2 v_TexCoord;
+			out vec4 v_Color;
+
+			void main()
+			{
+				v_TexCoord = a_TexCoord;
+				v_Color = a_Color;
+				gl_Position = u_ViewProjection * vec4(a_Position, 1.0);
+			}
+		)";
+
+		const std::string textFragmentSrc = R"(
+			#version 330 core
+
+			in vec2 v_TexCoord;
+			in vec4 v_Color;
+			out vec4 color;
+
+			uniform sampler2D u_Texture;
+
+			void main()
+			{
+				color = texture(u_Texture, v_TexCoord) * v_Color;
+			}
+		)";
+
+		s_Data->TextShader = Shader::Create(textVertexSrc, textFragmentSrc);
+		s_Data->TextVertexArray = VertexArray::Create();
+		s_Data->TextVertexBuffer = VertexBuffer::Create(
+			static_cast<uint32_t>(MaxTextQuads * 4 * sizeof(TextVertex))
+		);
+		s_Data->TextVertexBuffer->SetLayout({
+			{ ShaderDataType::Float3, "a_Position" },
+			{ ShaderDataType::Float2, "a_TexCoord" },
+			{ ShaderDataType::Float4, "a_Color" }
+		});
+		s_Data->TextVertexArray->AddVertexBuffer(s_Data->TextVertexBuffer);
+
+		std::vector<uint32_t> textIndices(MaxTextQuads * 6);
+		for (uint32_t quad = 0; quad < MaxTextQuads; ++quad)
+		{
+			const uint32_t base = quad * 4;
+			const uint32_t offset = quad * 6;
+			textIndices[offset + 0] = base + 0;
+			textIndices[offset + 1] = base + 1;
+			textIndices[offset + 2] = base + 2;
+			textIndices[offset + 3] = base + 2;
+			textIndices[offset + 4] = base + 3;
+			textIndices[offset + 5] = base + 0;
+		}
+
+		Ref<IndexBuffer> textIndexBuffer = IndexBuffer::Create(
+			textIndices.data(),
+			static_cast<uint32_t>(textIndices.size())
+		);
+		s_Data->TextVertexArray->SetIndexBuffer(textIndexBuffer);
+		s_Data->TextVertices.reserve(MaxTextQuads * 4);
 	}
 
 	void Renderer2D::Shutdown()
@@ -104,11 +190,15 @@ namespace AQC
 			return;
 
 		s_Data->ViewProjection = camera.GetViewProjectionMatrix();
+		s_Data->TextVertices.clear();
+		s_Data->TextQuadCount = 0;
+		s_Data->TextAtlas.reset();
 		ResetStats();
 	}
 
 	void Renderer2D::EndScene()
 	{
+		FlushText();
 	}
 
 	void Renderer2D::DrawQuad(const glm::vec2& position, const glm::vec2& size, const glm::vec4& color)
@@ -146,37 +236,52 @@ namespace AQC
 		float scale
 	)
 	{
-		if (!s_Data || !font || text.empty())
+		if (!font || text.empty())
+			return;
+
+		const TextLayout layout(font, text, 0.0f, scale);
+		DrawTextLayout(layout, position, color);
+	}
+
+	void Renderer2D::DrawTextLayout(
+		const TextLayout& layout,
+		const glm::vec2& position,
+		const glm::vec4& color,
+		std::size_t visibleGlyphs
+	)
+	{
+		if (!s_Data || layout.IsEmpty())
+			return;
+
+		const Ref<Font>& font = layout.GetFont();
+		if (!font)
 			return;
 
 		const Ref<Texture2D>& atlas = font->GetAtlas();
 		if (!atlas)
 			return;
 
-		const float baseline = position.y - font->GetAscent() * scale;
-		float penX = position.x;
+		const float scale = layout.GetScale();
+		const std::vector<TextGlyph>& glyphs = layout.GetGlyphs();
+		const std::size_t count = std::min(visibleGlyphs, glyphs.size());
 
-		for (uint32_t codepoint : UTF8::Decode(text))
+		for (std::size_t i = 0; i < count; ++i)
 		{
-			const Glyph glyph = font->GetGlyph(codepoint);
-			if (!glyph.Valid)
+			const TextGlyph& textGlyph = glyphs[i];
+			const Glyph& glyph = textGlyph.GlyphData;
+
+			if (!glyph.Valid || glyph.Size.x <= 0.0f || glyph.Size.y <= 0.0f)
 				continue;
 
-			if (glyph.Size.x > 0.0f && glyph.Size.y > 0.0f)
-			{
-				const float width = glyph.Size.x * scale;
-				const float height = glyph.Size.y * scale;
-				const float x = penX + glyph.Bearing.x * scale;
-				const float top = baseline + glyph.Bearing.y * scale;
-				const glm::vec2 center(x + width * 0.5f, top - height * 0.5f);
+			const glm::vec2 size = glyph.Size * scale;
+			const glm::vec2 worldTopLeft(
+				position.x + textGlyph.Position.x,
+				position.y - textGlyph.Position.y
+			);
+			const glm::vec2 min(worldTopLeft.x, worldTopLeft.y - size.y);
+			const glm::vec2 max(worldTopLeft.x + size.x, worldTopLeft.y);
 
-				glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(center.x, center.y, 0.0f));
-				transform = glm::scale(transform, glm::vec3(width, height, 1.0f));
-
-				DrawQuad(transform, atlas, color, 1.0f, glyph.UVMin, glyph.UVMax);
-			}
-
-			penX += glyph.Advance * scale;
+			SubmitTextQuad(min, max, glyph.UVMin, glyph.UVMax, color, atlas);
 		}
 	}
 
@@ -230,5 +335,81 @@ namespace AQC
 
 		s_Data->Stats.DrawCalls++;
 		s_Data->Stats.QuadCount++;
+	}
+
+	void Renderer2D::SubmitTextQuad(
+		const glm::vec2& min,
+		const glm::vec2& max,
+		const glm::vec2& uvMin,
+		const glm::vec2& uvMax,
+		const glm::vec4& color,
+		const Ref<Texture2D>& atlas
+	)
+	{
+		if (!s_Data || !atlas)
+			return;
+
+		if (s_Data->TextAtlas && s_Data->TextAtlas != atlas)
+			FlushText();
+
+		if (s_Data->TextVertices.size() + 4 > MaxTextQuads * 4)
+			FlushText();
+
+		s_Data->TextAtlas = atlas;
+
+		TextVertex v0;
+		v0.Position = glm::vec3(min.x, min.y, 0.0f);
+		v0.TexCoord = glm::vec2(uvMin.x, uvMin.y);
+		v0.Color = color;
+
+		TextVertex v1;
+		v1.Position = glm::vec3(max.x, min.y, 0.0f);
+		v1.TexCoord = glm::vec2(uvMax.x, uvMin.y);
+		v1.Color = color;
+
+		TextVertex v2;
+		v2.Position = glm::vec3(max.x, max.y, 0.0f);
+		v2.TexCoord = glm::vec2(uvMax.x, uvMax.y);
+		v2.Color = color;
+
+		TextVertex v3;
+		v3.Position = glm::vec3(min.x, max.y, 0.0f);
+		v3.TexCoord = glm::vec2(uvMin.x, uvMax.y);
+		v3.Color = color;
+
+		s_Data->TextVertices.push_back(v0);
+		s_Data->TextVertices.push_back(v1);
+		s_Data->TextVertices.push_back(v2);
+		s_Data->TextVertices.push_back(v3);
+
+		s_Data->TextQuadCount++;
+		s_Data->Stats.QuadCount++;
+	}
+
+	void Renderer2D::FlushText()
+	{
+		if (!s_Data || s_Data->TextVertices.empty())
+			return;
+
+		s_Data->TextVertexBuffer->SetData(
+			s_Data->TextVertices.data(),
+			static_cast<uint32_t>(s_Data->TextVertices.size() * sizeof(TextVertex))
+		);
+
+		s_Data->TextShader->Bind();
+		s_Data->TextShader->SetMat4("u_ViewProjection", glm::value_ptr(s_Data->ViewProjection));
+		s_Data->TextShader->SetInt("u_Texture", 0);
+		s_Data->TextAtlas->Bind(0);
+
+		Renderer::Submit(
+			s_Data->TextShader,
+			s_Data->TextVertexArray,
+			s_Data->TextQuadCount * 6
+		);
+
+		s_Data->Stats.DrawCalls++;
+		s_Data->TextVertices.clear();
+		s_Data->TextQuadCount = 0;
+		s_Data->TextAtlas.reset();
 	}
 }

@@ -19,6 +19,7 @@
 #include "AqueCore/Renderer/Shader.h"
 #include "AqueCore/Renderer/Sprite.h"
 #include "AqueCore/Renderer/Texture.h"
+#include "AqueCore/Renderer/TextLayout.h"
 #include "AqueCore/Renderer/VertexArray.h"
 #include "AqueCore/Renderer/Viewport.h"
 
