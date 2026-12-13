@@ -1,4 +1,4 @@
-﻿#include "AqueCore/ImGuiLayer.h"
+#include "AqueCore/ImGuiLayer.h"
 #include "imgui.h"
 #include "AqueCore/ImGui/imgui_impl_glfw.h"
 #include "AqueCore/ImGui/imgui_impl_opengl3.h"
@@ -85,6 +85,5 @@ void AQC::ImGuiLayer::End()
 
 void AQC::ImGuiLayer::OnImGuiRender()
 {
-	static bool showDemo = true;
-	ImGui::ShowDemoWindow();
+	// Debug UI is provided by the game/Sandbox layer.
 }

@@ -16,6 +16,7 @@ add_library(AqueCore STATIC
     src/AqueCore/Renderer/OpenGL/OpenGLBuffer.cpp
     src/AqueCore/Renderer/OpenGL/OpenGLRendererAPI.cpp
     src/AqueCore/Renderer/OpenGL/OpenGLShader.cpp
+    src/AqueCore/Renderer/OpenGL/OpenGLTexture.cpp
     src/AqueCore/Renderer/OpenGL/OpenGLVertexArray.cpp
 
     src/Platform/GLFW/GLFWInput.cpp
@@ -25,6 +26,9 @@ add_library(AqueCore STATIC
 
 target_include_directories(AqueCore PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+)
+target_include_directories(AqueCore PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/stb"
 )
 
 target_compile_features(AqueCore PUBLIC cxx_std_20)

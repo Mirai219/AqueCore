@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AqueCore/Core.h"
+#include "AqueCore/Timestep.h"
 
 #include <string>
 
@@ -16,7 +17,7 @@ namespace AQC
 		virtual void OnAttach() {}
 		virtual void OnDetach() {}
 		virtual void OnEvent(Event& event) {}
-		virtual void OnUpdate() {}
+		virtual void OnUpdate(Timestep ts) { (void)ts; }
 		virtual void OnImGuiRender() {}
 
 		const std::string& GetName() const { return m_DebugName; }

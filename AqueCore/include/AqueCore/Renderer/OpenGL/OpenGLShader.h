@@ -2,6 +2,8 @@
 
 #include "AqueCore/Renderer/Shader.h"
 
+#include <unordered_map>
+
 namespace AQC
 {
 	class OpenGLShader : public Shader
@@ -13,7 +15,14 @@ namespace AQC
 		void Bind() const override;
 		void Unbind() const override;
 
+		void SetInt(const std::string& name, int value) override;
+		void SetFloat4(const std::string& name, float x, float y, float z, float w) override;
+
+	private:
+		int GetUniformLocation(const std::string& name);
+
 	private:
 		uint32_t m_RendererID = 0;
+		std::unordered_map<std::string, int> m_UniformLocations;
 	};
 }

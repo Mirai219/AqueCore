@@ -4,6 +4,9 @@
 #include "AqueCore/Log.h"
 #include "AqueCore/Renderer/Renderer.h"
 
+#include <algorithm>
+#include <chrono>
+
 namespace AQC
 {
 	Application* Application::s_Instance = nullptr;
@@ -27,13 +30,23 @@ namespace AQC
 
 	void Application::Run()
 	{
+		auto lastFrameTime = std::chrono::high_resolution_clock::now();
+
 		while (m_Running)
 		{
+			auto currentFrameTime = std::chrono::high_resolution_clock::now();
+			float deltaTime = std::chrono::duration<float>(currentFrameTime - lastFrameTime).count();
+			lastFrameTime = currentFrameTime;
+
+			// Avoid huge simulation jumps after a breakpoint or window drag.
+			deltaTime = std::min(deltaTime, 0.1f);
+			Timestep timestep(deltaTime);
+
 			Renderer::SetClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 			Renderer::Clear();
 
 			for (auto& layer : m_LayerStack)
-				layer->OnUpdate();
+				layer->OnUpdate(timestep);
 
 			m_ImGuiLayer->Begin();
 			for (auto& layer : m_LayerStack)

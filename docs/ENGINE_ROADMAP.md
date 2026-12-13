@@ -1,15 +1,15 @@
 # AqueCore 引擎路线图
 
-> 版本：v0.1
+> 版本：v0.2
 > 更新：2026-12-13
-> 当前阶段：R0 已完成，准备进入 R1
+> 当前阶段：R1.1a 已完成，准备进入 R1.1b
 > 目标：通用 2D 引擎 + 内置编辑器；视觉小说是第一个完整 vertical slice
 
 ## 摘要
 
 - **产品**：通用 2D 引擎 + 内置编辑器；VN 是第一个完整模块/模板，不是引擎的全部。
 - **路线**：R0 平台 → R1 2D/文本 → R2 场景/序列化 → R3 编辑器 → R4 Play/Undo → R5 VN → R6 构建 → R7 通用化。
-- **当前**：R0 完成；下一步是 R1.1（Timestep、Texture2D、Renderer2D、AssetManager）。
+- **当前**：R0 完成，R1.1a 完成（Timestep + Texture2D + 全屏纹理）；下一步是 R1.1b（Renderer2D + 正交相机 + AssetManager）。
 - **完成线**：不改 C++，在编辑器里做完并发布一部 30 分钟 VN。
 - **原则**：用 SampleVN 驱动开发，v1.0 之前不做 3D、跨平台、完整 ECS。
 
@@ -87,14 +87,14 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | 平台层 | GLFW 窗口、OpenGL 上下文、输入、事件、Layer/LayerStack |
 | 基础设施 | spdlog 日志、ImGui 集成、CMake 构建、submodule 依赖 |
 | 渲染基础 | Shader、VertexBuffer、IndexBuffer、VertexArray、基础绘制 |
-| 示例 | Sandbox 绘制一个三角形 |
+| 2D 基础 | Timestep / delta time、Texture2D + stb_image、纹理加载失败占位 |
+| 示例 | Sandbox 全屏绘制 `assets/checker.png`，并显示调试窗口 |
 
 ### 主要缺口
 
 | 缺口 | 影响 |
 | --- | --- |
-| 没有 Timestep / delta time | 动画、打字机、移动都无法正确做 |
-| 没有纹理和 2D 渲染器 | 无法显示背景、立绘 |
+| 没有 2D 渲染器 / 相机 | 无法按坐标摆放背景、立绘 |
 | 没有文本系统 | 无法显示中文对白 |
 | 没有音频 | 没有 BGM / 音效 / 语音 |
 | 没有资源管理 | 路径、缓存、热重载都无从谈起 |
@@ -116,7 +116,7 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | **R6** | 构建发布 | 独立 Player、资源打包、一键 Build |
 | **R7** | 通用化 | 动画、UI 系统、预制体、本地化、插件、脚本扩展 |
 
-当前位置：**R0 完成，R1 未开始**。
+当前位置：**R0 完成，R1.1a 完成，R1.1b 未开始**。
 
 ## 5. 阶段详情
 
@@ -137,30 +137,46 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 
 ### R1：2D Runtime
 
-建议拆成两个子阶段，避免一次做太大。
+建议拆成多个子阶段，避免一次做太大。
 
-#### R1.1 渲染与资源
+#### R1.1a 纹理管线（已完成）
 
 交付：
 
 - `Timestep`，`Layer::OnUpdate(Timestep)`；
 - `Texture2D`，使用 `stb_image` 加载 PNG/JPG；
-- `Renderer2D`：正交相机、`DrawQuad(texture, tint, uv)`、alpha blending；
+- Shader uniform 接口（`SetInt` / `SetFloat4`）；
+- 加载失败时返回 1×1 品红占位纹理并记录错误；
+- Sandbox 全屏绘制 `assets/checker.png`；
+- CMake 构建后复制 `assets/` 到 exe 目录，VS 调试工作目录指向 exe 目录。
+
+验收：
+
+- Debug/Release 都能构建；
+- 运行 Sandbox 能看到棋盘格纹理；
+- 控制台输出纹理尺寸；
+- 缺失图片时显示品红占位并记录错误。
+
+注意：
+
+- 本阶段是 NDC 全屏 quad，不处理缩放和定位；
+- 不做批处理，VN 的绘制量很小。
+
+#### R1.1b 2D 渲染器（下一步）
+
+交付：
+
+- 正交相机（建议引入 GLM，或先写最小 Mat4）；
+- `Renderer2D`：`DrawQuad(position, size, color, texture, uv)`、alpha blending；
 - 虚拟分辨率（建议 1920×1080）+ letterbox；
-- `AssetManager`：统一 `assets/` 根路径、缓存、缺失资源占位；
-- 基础 `Sprite`：位置、大小、颜色、纹理、UV、层级。
+- 基础 `Sprite`：位置、大小、颜色、纹理、UV、层级；
+- `AssetManager`：统一 `assets/` 根路径、缓存、缺失资源占位。
 
 验收：
 
 - 窗口任意缩放，画面不变形；
 - 显示“背景 + 两个立绘”；
-- 缺失图片时显示占位图并记录错误；
 - 60 FPS。
-
-注意：
-
-- 第一版不做复杂批处理，先保证正确；
-- VN 的绘制量很小，性能不是首要问题。
 
 #### R1.2 文本系统
 
@@ -436,8 +452,8 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 
 ## 9. 近期 Backlog（R1）
 
-- [ ] `Timestep` / delta time，修改 `Layer::OnUpdate` 签名。
-- [ ] `Texture2D` + `stb_image`。
+- [x] `Timestep` / delta time，修改 `Layer::OnUpdate` 签名。
+- [x] `Texture2D` + `stb_image`。
 - [ ] `Renderer2D` + 正交相机。
 - [ ] 虚拟分辨率 + letterbox。
 - [ ] `AssetManager` + `assets/` 目录规范。
@@ -490,3 +506,4 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 | 日期 | 版本 | 内容 |
 | --- | --- | --- |
 | 2026-12-13 | v0.1 | 初始路线图：通用 2D 引擎 + 编辑器，VN 作为首个 vertical slice |
+| 2026-12-13 | v0.2 | 完成 R1.1a：Timestep、Texture2D + stb_image、全屏纹理示例 |

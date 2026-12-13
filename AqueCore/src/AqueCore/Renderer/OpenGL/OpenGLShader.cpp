@@ -76,4 +76,25 @@ namespace AQC
 	{
 		glUseProgram(0);
 	}
+
+	int OpenGLShader::GetUniformLocation(const std::string& name)
+	{
+		auto it = m_UniformLocations.find(name);
+		if (it != m_UniformLocations.end())
+			return it->second;
+
+		int location = glGetUniformLocation(m_RendererID, name.c_str());
+		m_UniformLocations[name] = location;
+		return location;
+	}
+
+	void OpenGLShader::SetInt(const std::string& name, int value)
+	{
+		glUniform1i(GetUniformLocation(name), value);
+	}
+
+	void OpenGLShader::SetFloat4(const std::string& name, float x, float y, float z, float w)
+	{
+		glUniform4f(GetUniformLocation(name), x, y, z, w);
+	}
 }
