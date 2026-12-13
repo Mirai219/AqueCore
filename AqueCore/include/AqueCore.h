@@ -23,6 +23,10 @@
 #include "AqueCore/Renderer/VertexArray.h"
 #include "AqueCore/Renderer/Viewport.h"
 
+#include "AqueCore/Scene/Scene.h"
+#include "AqueCore/Scene/SceneRenderer.h"
+#include "AqueCore/Scene/SceneSerializer.h"
+
 #include "AqueCore/Utils/UTF8.h"
 
 #include "AqueCore/EntryPoint.h"

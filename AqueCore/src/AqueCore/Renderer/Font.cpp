@@ -18,6 +18,7 @@ namespace AQC
 		FT_Library Library = nullptr;
 		FT_Face Face = nullptr;
 		Ref<Texture2D> Atlas;
+		std::string Path;
 
 		uint32_t AtlasWidth = 1024;
 		uint32_t AtlasHeight = 1024;
@@ -46,6 +47,7 @@ namespace AQC
 		: m_Impl(std::make_unique<Impl>())
 	{
 		m_Impl->PixelHeight = pixelHeight;
+		m_Impl->Path = path;
 
 		FT_Error error = FT_Init_FreeType(&m_Impl->Library);
 		if (error)
@@ -233,6 +235,12 @@ namespace AQC
 	std::size_t Font::GetGlyphCount() const
 	{
 		return m_Impl->Glyphs.size();
+	}
+
+	const std::string& Font::GetPath() const
+	{
+		static const std::string empty;
+		return m_Impl ? m_Impl->Path : empty;
 	}
 
 	const Ref<Texture2D>& Font::GetAtlas() const

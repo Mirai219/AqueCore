@@ -9,6 +9,9 @@ add_library(AqueCore STATIC
     src/AqueCore/Renderer/Font.cpp
     src/AqueCore/Renderer/TextLayout.cpp
     src/AqueCore/Utils/UTF8.cpp
+    src/AqueCore/Scene/Scene.cpp
+    src/AqueCore/Scene/SceneRenderer.cpp
+    src/AqueCore/Scene/SceneSerializer.cpp
 
     src/AqueCore/ImGui/imgui_impl_glfw.cpp
     src/AqueCore/ImGui/imgui_impl_opengl3.cpp
@@ -34,6 +37,8 @@ add_library(AqueCore STATIC
 
 target_include_directories(AqueCore PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/vendor/entt>"
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/vendor/json>"
 )
 target_include_directories(AqueCore PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/stb"

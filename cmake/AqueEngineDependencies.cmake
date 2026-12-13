@@ -9,6 +9,8 @@ set(AQUE_REQUIRED_VENDOR_FILES
     "${AQUE_VENDOR_DIR}/glad/src/glad.c"
     "${AQUE_VENDOR_DIR}/glm/glm/glm.hpp"
     "${AQUE_VENDOR_DIR}/freetype/include/ft2build.h"
+    "${AQUE_VENDOR_DIR}/entt/entt/entt.hpp"
+    "${AQUE_VENDOR_DIR}/json/nlohmann/json.hpp"
 )
 
 foreach(vendor_file IN LISTS AQUE_REQUIRED_VENDOR_FILES)

@@ -39,6 +39,7 @@ namespace AQC
 		float GetDescent() const;
 		float GetLineGap() const;
 		std::size_t GetGlyphCount() const;
+		const std::string& GetPath() const;
 
 		const Ref<Texture2D>& GetAtlas() const;
 

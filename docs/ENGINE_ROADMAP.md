@@ -1,17 +1,17 @@
 # AqueCore 引擎路线图
 
-> 版本：v0.6
+> 版本：v0.7
 > 更新：2026-12-13
-> 当前阶段：R1.2b 已完成，准备进入 R2
+> 当前阶段：R2a 已完成，准备进入 R2b（项目文件与资源 GUID）
 > 目标：通用 2D 引擎 + 内置编辑器；视觉小说是第一个完整 vertical slice
 
 ## 摘要
 
 - **产品**：通用 2D 引擎 + 内置编辑器；VN 是第一个完整模块/模板，不是引擎的全部。
 - **路线**：R0 平台 → R1 2D/文本 → R2 场景/序列化 → R3 编辑器 → R4 Play/Undo → R5 VN → R6 构建 → R7 通用化。
-- **当前**：R0、R1.1a、R1.1b、R1.2a、R1.2b 完成；下一步是 R2（场景与序列化）。
+- **当前**：R0、R1.1a、R1.1b、R1.2a、R1.2b、R2a 完成；下一步是 R2b（项目文件与资源 GUID）。
 - **完成线**：不改 C++，在编辑器里做完并发布一部 30 分钟 VN。
-- **原则**：用 SampleVN 驱动开发，v1.0 之前不做 3D、跨平台、完整 ECS。
+- **原则**：用 SampleVN 驱动开发，v1.0 之前不做 3D、跨平台、自研 archetype ECS。
 
 ## 1. 产品定位
 
@@ -91,7 +91,9 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | 资源与画面 | Timestep、Texture2D + stb_image、AssetManager 缓存、1920×1080 虚拟分辨率 + letterbox |
 | 文本 | FreeType、OFL 字体子集、UTF-8 解码、Font/FontAtlas、DrawString、MeasureText |
 | 排版 | TextLayout、中文自动换行、标点避头尾、多行、对话框、文本批处理 |
-| 示例 | Sandbox 绘制背景 + 立绘 + 对话框，支持正交/透视相机切换和调试面板 |
+| 场景 | EnTT 纯 ECS、Transform/SpriteRenderer/Camera/Text 组件、父子层级、SceneRenderer |
+| 序列化 | SceneSerializer、版本化 JSON、相对资源路径、场景保存/加载 |
+| 示例 | Sandbox 用 ECS 场景重建背景 + 立绘 + 对话框，支持保存/加载 |
 
 ### 主要缺口
 
@@ -100,7 +102,7 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | 没有富文本/VN 剧本 | 没有颜色标签、注音、选项和剧本运行时 |
 | 没有音频 | 没有 BGM / 音效 / 语音 |
 | 没有资源热重载 / GUID | 改资源要重启，编辑器无法稳定引用资源 |
-| 没有场景模型和序列化 | 编辑器没有可编辑的数据 |
+| 没有项目文件和资源 GUID | 场景引用仍是相对路径，编辑器跨资源移动还不稳定 |
 | 没有编辑器 | 无法“在引擎里面制作” |
 | 没有 VN 模块 | 没有对话、分支、存档 |
 | 没有打包流程 | 无法发布独立游戏 |
@@ -118,7 +120,7 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 | **R6** | 构建发布 | 独立 Player、资源打包、一键 Build |
 | **R7** | 通用化 | 动画、UI 系统、预制体、本地化、插件、脚本扩展 |
 
-当前位置：**R0、R1.1a、R1.1b、R1.2a、R1.2b 完成，R2 未开始**。
+当前位置：**R0、R1.1a、R1.1b、R1.2a、R1.2b、R2a 完成，R2b 未开始**。
 
 ## 5. 阶段详情
 
@@ -214,7 +216,7 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 交付：
 
 - `TextLayout`：中文自动换行、标点避头尾、多行文本、行高控制；
-- `Renderer2D::DrawTextLayout`：按布局绘制，支持可见字形数量；
+- `Renderer2D::DrawTextLayout`：按布局绘制完整文本；
 - 对话框 UI 基础（名字、正文、继续指示）；
 - 文本批处理：所有字形合并到一个动态 VBO，一次 draw call 提交；
 - 新增 `VertexBuffer::SetData`、`RendererAPI::DrawIndexed(count)` 等底层支持。
@@ -233,20 +235,38 @@ AqueCore 不是视觉小说专用运行时，也不是 Ren'Py 式的“外部脚
 
 ### R2：场景与序列化
 
+#### R2a：ECS 与场景序列化（已完成）
+
 交付：
 
-- Entity + Component 模型；
-- `Transform`、`SpriteComponent`、`TextComponent`（后续再扩展）；
-- 场景层级（parent/children）；
-- 场景 JSON 保存/加载，带 `version`；
-- 项目文件（`project.json`）；
-- 资源数据库：GUID、路径、类型、依赖、导入设置；
-- 场景引用资源使用 GUID，而不是绝对路径。
+- 引入 EnTT，Entity/Registry/View 纯 ECS；
+- `TransformComponent`、`SpriteRendererComponent`、`CameraComponent`、`TextComponent`；
+- `TagComponent`、`HierarchyComponent`；
+- 父子层级、循环检测、世界变换；
+- `SceneRenderer`：主相机、SortingOrder、Sprite/Text 绘制；
+- `SceneSerializer`：版本化 JSON、保存/加载、相对资源路径；
+- Sandbox 改为 ECS 场景，支持保存/加载。
 
 验收：
 
-- 保存场景后重新加载，内容一致；
+- 保存场景后重新加载，实体、组件、层级、文本、纹理和字体一致；
+- 父实体变换能影响子实体；
+- 场景文件可手改；
+- Debug / Release 都构建通过。
+
+#### R2b：项目文件与资源数据库（下一步）
+
+交付：
+
+- 项目文件（`project.json`）；
+- 资源数据库：GUID、路径、类型、依赖、导入设置；
+- 场景引用资源使用 GUID，而不是相对路径；
+- 资源移动/重命名后的引用稳定性。
+
+验收：
+
 - 在资源管理器里移动/重命名图片，场景引用不断；
+- 项目可以打开/关闭并恢复起始场景；
 - 场景文件可以手改并用校验器报错。
 
 ### R3：编辑器外壳
@@ -411,23 +431,30 @@ MyVN/
 
 ### 7.3 场景模型
 
-推荐简单 Entity + Component，而不是完整 ECS，也不是深层继承：
+R2a 采用 EnTT 纯 ECS：
 
 ```cpp
-Entity {
-    id;
-    name;
-    Transform;
-    vector<Component>;
-}
+Entity = entt::entity;
+Scene = entt::registry + 实体列表;
+
+scene.AddComponent<TransformComponent>(entity, ...);
+scene.AddComponent<SpriteRendererComponent>(entity, ...);
+
+auto view = scene.GetRegistry().view<TransformComponent, SpriteRendererComponent>();
+for (Entity entity : view) { ... }
 ```
 
 第一版组件：
 
-- `Transform`：位置、旋转、缩放、层级；
-- `SpriteComponent`：纹理、颜色、UV、翻转；
-- `TextComponent`：字体、字号、颜色、对齐；
+- `TransformComponent`：局部位置、旋转、缩放；
+- `SpriteRendererComponent`：纹理、尺寸、颜色、平铺、排序；
+- `CameraComponent`：正交/透视、正交尺寸、FOV、裁剪面、主相机；
+- `TextComponent`：字体、文本、颜色、缩放、最大宽度、行距；
+- `TagComponent`：实体名称；
+- `HierarchyComponent`：父/子关系；
 - `DialogueComponent`：脚本入口（R5）。
+
+组件是 plain data，不继承 `Component` 基类；序列化由 `SceneSerializer` 按类型处理。新增组件时需要同步更新序列化器。
 
 ### 7.4 资源数据库
 
@@ -481,7 +508,7 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 
 每个阶段都扩展 SampleVN。它讲什么故事不重要，重要的是**用引擎的真实工作流做出来**。
 
-## 9. 近期 Backlog（R1）
+## 9. 近期 Backlog（R1/R2）
 
 - [x] `Timestep` / delta time，修改 `Layer::OnUpdate` 签名。
 - [x] `Texture2D` + `stb_image`。
@@ -493,6 +520,8 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 - [x] SampleVN：中文对白。
 - [x] R1.2a：FreeType、字体加载、UTF-8、单行文本。
 - [x] R1.2b：中文换行、对话框、文本批处理。
+- [x] R2a：EnTT ECS、Transform/SpriteRenderer/Camera/Text 组件、层级、场景 JSON。
+- [ ] R2b：项目文件、资源数据库、GUID 引用。
 
 ## 10. 非目标与反模式
 
@@ -502,7 +531,7 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 - Vulkan/DirectX/多渲染后端；
 - 跨平台；
 - 网络/多人；
-- 完整 ECS；
+- 自研 archetype ECS（R2a 使用 EnTT）；
 - 可视化脚本；
 - 插件市场；
 - 完整 Unity 式编辑器。
@@ -544,3 +573,4 @@ SampleVN 不是要发布的游戏，而是引擎的**集成测试**。
 | 2026-12-13 | v0.4 | 完成 R1.2a：FreeType、UTF-8、Font/FontAtlas、单行文本绘制 |
 | 2026-12-13 | v0.5 | 完成 R1.2b：TextLayout、自动换行、对话框、文本批处理 |
 | 2026-12-13 | v0.6 | 移除引擎层逐字显示；表现层效果归用户代码，引擎只负责布局与绘制 |
+| 2026-12-13 | v0.7 | 完成 R2a：EnTT 纯 ECS、组件、父子层级、SceneRenderer、场景 JSON 序列化 |

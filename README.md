@@ -114,6 +114,8 @@ docs/                             开发路线图与设计文档
 | stb_image | 仓库内单头文件 | 无独立 target | `Texture2D` 用它解码 PNG/JPG |
 | GLM | submodule | `glm::glm` | 头文件数学库，相机和变换使用 |
 | FreeType | submodule | `freetype` | 字体加载与字形光栅化 |
+| EnTT | 仓库内单头文件 | 无独立 target | 纯 ECS，实体与组件存储 |
+| nlohmann/json | 仓库内单头文件 | 无独立 target | 场景序列化 |
 
 依赖的传递关系由 CMake target 管理：
 
@@ -239,6 +241,8 @@ docs/                               Development roadmap and design documents
 | stb_image | committed single header | no separate target | Used by `Texture2D` to decode PNG/JPG |
 | GLM | submodule | `glm::glm` | Header-only math library used by cameras and transforms |
 | FreeType | submodule | `freetype` | Font loading and glyph rasterization |
+| EnTT | committed single header | no separate target | Pure ECS entity and component storage |
+| nlohmann/json | committed single header | no separate target | Scene serialization |
 
 Dependency propagation is handled by CMake targets:
 

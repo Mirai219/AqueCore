@@ -37,6 +37,13 @@ namespace AQC
 			const glm::vec4& tint = glm::vec4(1.0f),
 			float tiling = 1.0f
 		);
+		static void DrawQuad(const glm::mat4& transform, const glm::vec4& color);
+		static void DrawQuad(
+			const glm::mat4& transform,
+			const Ref<Texture2D>& texture,
+			const glm::vec4& tint = glm::vec4(1.0f),
+			float tiling = 1.0f
+		);
 		static void DrawSprite(const Sprite& sprite);
 		static void DrawString(
 			const Ref<Font>& font,
@@ -60,13 +67,13 @@ namespace AQC
 		static const Statistics& GetStats();
 
 	private:
-		static void DrawQuad(
+		static void DrawQuadInternal(
 			const glm::mat4& transform,
 			const Ref<Texture2D>& texture,
 			const glm::vec4& tint,
 			float tiling,
-			const glm::vec2& uvMin = glm::vec2(0.0f),
-			const glm::vec2& uvMax = glm::vec2(1.0f)
+			const glm::vec2& uvMin,
+			const glm::vec2& uvMax
 		);
 		static void SubmitTextQuad(
 			const glm::vec2& min,

@@ -204,7 +204,7 @@ namespace AQC
 	{
 		glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(position.x, position.y, 0.0f));
 		transform = glm::scale(transform, glm::vec3(size.x, size.y, 1.0f));
-		DrawQuad(transform, s_Data ? s_Data->WhiteTexture : nullptr, color, 1.0f);
+		DrawQuadInternal(transform, s_Data ? s_Data->WhiteTexture : nullptr, color, 1.0f, glm::vec2(0.0f), glm::vec2(1.0f));
 	}
 
 	void Renderer2D::DrawQuad(
@@ -217,14 +217,30 @@ namespace AQC
 	{
 		glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(position.x, position.y, 0.0f));
 		transform = glm::scale(transform, glm::vec3(size.x, size.y, 1.0f));
-		DrawQuad(transform, texture, tint, tiling);
+		DrawQuadInternal(transform, texture, tint, tiling, glm::vec2(0.0f), glm::vec2(1.0f));
 	}
 
 	void Renderer2D::DrawSprite(const Sprite& sprite)
 	{
 		glm::mat4 transform = glm::translate(glm::mat4(1.0f), glm::vec3(sprite.Position.x, sprite.Position.y, 0.0f));
 		transform = glm::scale(transform, glm::vec3(sprite.Size.x, sprite.Size.y, 1.0f));
-		DrawQuad(transform, sprite.Texture, sprite.Color, sprite.Tiling);
+		DrawQuadInternal(transform, sprite.Texture, sprite.Color, sprite.Tiling, glm::vec2(0.0f), glm::vec2(1.0f));
+	}
+
+	void Renderer2D::DrawQuad(const glm::mat4& transform, const glm::vec4& color)
+	{
+		const Ref<Texture2D>& texture = s_Data ? s_Data->WhiteTexture : nullptr;
+		DrawQuadInternal(transform, texture, color, 1.0f, glm::vec2(0.0f), glm::vec2(1.0f));
+	}
+
+	void Renderer2D::DrawQuad(
+		const glm::mat4& transform,
+		const Ref<Texture2D>& texture,
+		const glm::vec4& tint,
+		float tiling
+	)
+	{
+		DrawQuadInternal(transform, texture, tint, tiling, glm::vec2(0.0f), glm::vec2(1.0f));
 	}
 
 	void Renderer2D::DrawString(
@@ -303,7 +319,7 @@ namespace AQC
 		return s_Data ? s_Data->Stats : empty;
 	}
 
-	void Renderer2D::DrawQuad(
+	void Renderer2D::DrawQuadInternal(
 		const glm::mat4& transform,
 		const Ref<Texture2D>& texture,
 		const glm::vec4& tint,
