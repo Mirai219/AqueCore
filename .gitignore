@@ -1,12 +1,5 @@
-.vs
+.vs/
 build/
 bin/
-bin-int/
 *.ini
-
-# visual studio
-*.slnx
-*.sln
-*.vcxproj
-*.filters
-*.user
+CMakeUserPresets.json
