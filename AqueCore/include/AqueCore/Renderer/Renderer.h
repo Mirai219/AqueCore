@@ -17,6 +17,7 @@ namespace AQC
 
 		static void SetClearColor(float r, float g, float b, float a);
 		static void Clear();
+		static void SetViewport(int x, int y, int width, int height);
 		static void Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray);
 
 	private:

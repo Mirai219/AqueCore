@@ -16,7 +16,7 @@ namespace AQC
 		uint32_t GetRendererID() const override { return m_RendererID; }
 
 		void Bind(uint32_t slot = 0) const override;
-		void SetData(void* data, uint32_t size) override;
+		void SetData(const void* data, uint32_t size) override;
 
 	private:
 		std::string m_Path;

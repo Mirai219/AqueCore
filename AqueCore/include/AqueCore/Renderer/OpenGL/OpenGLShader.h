@@ -16,7 +16,9 @@ namespace AQC
 		void Unbind() const override;
 
 		void SetInt(const std::string& name, int value) override;
+		void SetFloat(const std::string& name, float value) override;
 		void SetFloat4(const std::string& name, float x, float y, float z, float w) override;
+		void SetMat4(const std::string& name, const float* value) override;
 
 	private:
 		int GetUniformLocation(const std::string& name);

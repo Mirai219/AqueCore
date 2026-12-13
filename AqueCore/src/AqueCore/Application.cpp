@@ -1,8 +1,10 @@
 #include "AqueCore/Application.h"
+#include "AqueCore/Asset/AssetManager.h"
 #include "AqueCore/Events/Event.h"
 #include "AqueCore/Events/ApplicationEvent.h"
 #include "AqueCore/Log.h"
 #include "AqueCore/Renderer/Renderer.h"
+#include "AqueCore/Renderer/Renderer2D.h"
 
 #include <algorithm>
 #include <chrono>
@@ -21,10 +23,13 @@ namespace AQC
 		PushOverlay(m_ImGuiLayer);
 
 		Renderer::Init();
+		Renderer2D::Init();
 	}
 
 	Application::~Application()
 	{
+		Renderer2D::Shutdown();
+		AssetManager::Clear();
 		s_Instance = nullptr;
 	}
 
@@ -42,11 +47,20 @@ namespace AQC
 			deltaTime = std::min(deltaTime, 0.1f);
 			Timestep timestep(deltaTime);
 
-			Renderer::SetClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+			Renderer::SetClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 			Renderer::Clear();
 
 			for (auto& layer : m_LayerStack)
 				layer->OnUpdate(timestep);
+
+			// Game layers may set a letterboxed viewport. Restore the full
+			// window before ImGui so editor/debug UI is not clipped.
+			Renderer::SetViewport(
+				0,
+				0,
+				static_cast<int>(m_Window->GetWidth()),
+				static_cast<int>(m_Window->GetHeight())
+			);
 
 			m_ImGuiLayer->Begin();
 			for (auto& layer : m_LayerStack)
@@ -61,7 +75,8 @@ namespace AQC
 	{
 		EventDispatcher dispatcher(e);
 		dispatcher.Dispatch<WindowCloseEvent>(BIND_EVENT_FN(Application::OnWindowClose));
-		AQC_CORE_TRACE(e);
+		if (e.GetEventType() != EventType::MouseMoved)
+			AQC_CORE_TRACE(e);
 
 		for (auto it = m_LayerStack.end(); it != m_LayerStack.begin();)
 		{

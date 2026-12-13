@@ -99,7 +99,7 @@ cmake/AqueEngineHelpers.cmake     输出目录等公共辅助函数
 cmake/AqueEngineDependencies.cmake 第三方依赖 target 定义
 AqueCore/                         引擎源码、头文件、平台层、渲染层和第三方依赖
 Sandbox/                          示例客户端应用
-assets/                           示例资源（当前为 checker.png）
+assets/                           示例资源（checker.png、character.png）
 docs/                             开发路线图与设计文档
 ```
 
@@ -112,6 +112,7 @@ docs/                             开发路线图与设计文档
 | Dear ImGui | submodule | `imgui::imgui` | 只编译核心源文件，后端随引擎一起编译 |
 | glad | 仓库内文件 | `glad::glad` | 上游没有 CMake，仓库内定义静态库 |
 | stb_image | 仓库内单头文件 | 无独立 target | `Texture2D` 用它解码 PNG/JPG |
+| GLM | submodule | `glm::glm` | 头文件数学库，相机和变换使用 |
 
 依赖的传递关系由 CMake target 管理：
 
@@ -221,7 +222,7 @@ cmake/AqueEngineHelpers.cmake       Shared helpers such as output directories
 cmake/AqueEngineDependencies.cmake  Third-party target definitions
 AqueCore/                           Engine source, headers, platform layer, renderer, vendor dependencies
 Sandbox/                            Example client application
-assets/                            Sample assets (currently checker.png)
+assets/                            Sample assets (checker.png, character.png)
 docs/                               Development roadmap and design documents
 ```
 
@@ -234,6 +235,7 @@ docs/                               Development roadmap and design documents
 | Dear ImGui | submodule | `imgui::imgui` | Core sources only; backends build with the engine |
 | glad | committed files | `glad::glad` | Static library defined in this repository |
 | stb_image | committed single header | no separate target | Used by `Texture2D` to decode PNG/JPG |
+| GLM | submodule | `glm::glm` | Header-only math library used by cameras and transforms |
 
 Dependency propagation is handled by CMake targets:
 

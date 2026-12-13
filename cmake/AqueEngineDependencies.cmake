@@ -7,6 +7,7 @@ set(AQUE_REQUIRED_VENDOR_FILES
     "${AQUE_VENDOR_DIR}/spdlog/include/spdlog/spdlog.h"
     "${AQUE_VENDOR_DIR}/imgui/imgui.h"
     "${AQUE_VENDOR_DIR}/glad/src/glad.c"
+    "${AQUE_VENDOR_DIR}/glm/glm/glm.hpp"
 )
 
 foreach(vendor_file IN LISTS AQUE_REQUIRED_VENDOR_FILES)
@@ -70,6 +71,18 @@ target_include_directories(glad PUBLIC
 )
 target_compile_features(glad PUBLIC c_std_99)
 aqc_mark_third_party(glad)
+
+# ---------------------------------------------------------------------------
+# GLM (header-only math)
+# ---------------------------------------------------------------------------
+if(NOT TARGET glm::glm)
+    add_library(aque_glm INTERFACE)
+    target_include_directories(aque_glm INTERFACE
+        "$<BUILD_INTERFACE:${AQUE_VENDOR_DIR}/glm>"
+    )
+    add_library(glm::glm ALIAS aque_glm)
+    set_target_properties(aque_glm PROPERTIES FOLDER "ThirdParty")
+endif()
 
 # ---------------------------------------------------------------------------
 # Dear ImGui (core only)

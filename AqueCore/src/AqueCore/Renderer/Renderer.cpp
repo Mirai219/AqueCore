@@ -38,6 +38,11 @@ namespace AQC
 		s_RendererAPI->Clear();
 	}
 
+	void Renderer::SetViewport(int x, int y, int width, int height)
+	{
+		s_RendererAPI->SetViewport(x, y, width, height);
+	}
+
 	void Renderer::Submit(const Ref<Shader>& shader, const Ref<VertexArray>& vertexArray)
 	{
 		shader->Bind();

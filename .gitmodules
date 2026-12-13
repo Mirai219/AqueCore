@@ -7,3 +7,6 @@
 [submodule "AqueCore/vendor/imgui"]
 	path = AqueCore/vendor/imgui
 	url = https://github.com/ocornut/imgui.git
+[submodule "AqueCore/vendor/glm"]
+	path = AqueCore/vendor/glm
+	url = https://github.com/g-truc/glm.git

@@ -93,7 +93,7 @@ namespace AQC
 		glBindTexture(GL_TEXTURE_2D, m_RendererID);
 	}
 
-	void OpenGLTexture2D::SetData(void* data, uint32_t size)
+	void OpenGLTexture2D::SetData(const void* data, uint32_t size)
 	{
 		const uint32_t bytesPerPixel = 4;
 		const uint32_t expectedSize = m_Width * m_Height * bytesPerPixel;

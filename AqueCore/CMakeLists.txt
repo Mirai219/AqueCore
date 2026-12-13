@@ -5,6 +5,8 @@ add_library(AqueCore STATIC
     src/AqueCore/LayerStack.cpp
     src/AqueCore/Log.cpp
 
+    src/AqueCore/Asset/AssetManager.cpp
+
     src/AqueCore/ImGui/imgui_impl_glfw.cpp
     src/AqueCore/ImGui/imgui_impl_opengl3.cpp
 
@@ -18,6 +20,9 @@ add_library(AqueCore STATIC
     src/AqueCore/Renderer/OpenGL/OpenGLShader.cpp
     src/AqueCore/Renderer/OpenGL/OpenGLTexture.cpp
     src/AqueCore/Renderer/OpenGL/OpenGLVertexArray.cpp
+    src/AqueCore/Renderer/OrthographicCamera.cpp
+    src/AqueCore/Renderer/PerspectiveCamera.cpp
+    src/AqueCore/Renderer/Renderer2D.cpp
 
     src/Platform/GLFW/GLFWInput.cpp
     src/Platform/GLFW/GLFWWindow.cpp
@@ -50,6 +55,7 @@ target_link_libraries(AqueCore
         glad::glad
         imgui::imgui
         spdlog::spdlog_header_only
+        glm::glm
         opengl32
 )
 
