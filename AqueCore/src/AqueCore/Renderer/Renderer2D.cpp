@@ -9,7 +9,6 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <algorithm>
 #include <memory>
 #include <vector>
 
@@ -246,8 +245,7 @@ namespace AQC
 	void Renderer2D::DrawTextLayout(
 		const TextLayout& layout,
 		const glm::vec2& position,
-		const glm::vec4& color,
-		std::size_t visibleGlyphs
+		const glm::vec4& color
 	)
 	{
 		if (!s_Data || layout.IsEmpty())
@@ -263,11 +261,9 @@ namespace AQC
 
 		const float scale = layout.GetScale();
 		const std::vector<TextGlyph>& glyphs = layout.GetGlyphs();
-		const std::size_t count = std::min(visibleGlyphs, glyphs.size());
 
-		for (std::size_t i = 0; i < count; ++i)
+		for (const TextGlyph& textGlyph : glyphs)
 		{
-			const TextGlyph& textGlyph = glyphs[i];
 			const Glyph& glyph = textGlyph.GlyphData;
 
 			if (!glyph.Valid || glyph.Size.x <= 0.0f || glyph.Size.y <= 0.0f)

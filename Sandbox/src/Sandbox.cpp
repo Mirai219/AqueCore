@@ -4,7 +4,6 @@
 
 #include <imgui.h>
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <memory>
@@ -20,7 +19,7 @@ public:
 		m_Lines = {
 			{
 				"AQC",
-				"你好，世界！欢迎来到 AqueCore 的视觉小说示例。这里展示中文自动换行、标点避头尾，以及逐字显示的打字机效果。"
+				"你好，世界！欢迎来到 AqueCore 的视觉小说示例。这里展示中文自动换行、标点避头尾。"
 			},
 			{
 				"旁白",
@@ -31,35 +30,8 @@ public:
 		SetLine(0);
 	}
 
-	void Update(AQC::Timestep ts)
-	{
-		m_BlinkTime += ts.GetSeconds();
-
-		if (m_Complete || !m_Layout)
-			return;
-
-		m_Timer += ts.GetSeconds();
-		const std::size_t totalGlyphs = m_Layout->GetGlyphCount();
-		std::size_t visibleGlyphs = static_cast<std::size_t>(m_Timer * m_CharactersPerSecond);
-
-		if (visibleGlyphs >= totalGlyphs)
-		{
-			visibleGlyphs = totalGlyphs;
-			m_Complete = true;
-		}
-
-		m_VisibleGlyphs = visibleGlyphs;
-	}
-
 	void Advance()
 	{
-		if (!m_Complete)
-		{
-			m_VisibleGlyphs = m_Layout ? m_Layout->GetGlyphCount() : 0;
-			m_Complete = true;
-			return;
-		}
-
 		SetLine((m_LineIndex + 1) % m_Lines.size());
 	}
 
@@ -92,33 +64,19 @@ public:
 		AQC::Renderer2D::DrawTextLayout(
 			*m_Layout,
 			glm::vec2(210.0f, 380.0f),
-			glm::vec4(1.0f),
-			m_VisibleGlyphs
+			glm::vec4(1.0f)
 		);
 
-		if (m_Complete)
-		{
-			const float blink = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(m_BlinkTime * 5.0f));
-			AQC::Renderer2D::DrawQuad(
-				glm::vec2(1750.0f, 120.0f),
-				glm::vec2(18.0f, 18.0f),
-				glm::vec4(1.0f, 0.85f, 0.4f, blink)
-			);
-		}
+		AQC::Renderer2D::DrawQuad(
+			glm::vec2(1750.0f, 120.0f),
+			glm::vec2(18.0f, 18.0f),
+			glm::vec4(1.0f, 0.85f, 0.4f, 0.9f)
+		);
 	}
 
 	const AQC::TextLayout* GetLayout() const { return m_Layout.get(); }
 	std::size_t GetLineIndex() const { return m_LineIndex; }
 	std::size_t GetLineCount() const { return m_Lines.size(); }
-	std::size_t GetVisibleGlyphs() const { return m_VisibleGlyphs; }
-	bool IsComplete() const { return m_Complete; }
-
-	float GetCharactersPerSecond() const { return m_CharactersPerSecond; }
-
-	void SetCharactersPerSecond(float charactersPerSecond)
-	{
-		m_CharactersPerSecond = std::max(1.0f, charactersPerSecond);
-	}
 
 private:
 	struct Line
@@ -137,9 +95,6 @@ private:
 			1.0f,
 			8.0f
 		);
-		m_VisibleGlyphs = 0;
-		m_Timer = 0.0f;
-		m_Complete = false;
 	}
 
 	AQC::Ref<AQC::Font> m_Font;
@@ -147,11 +102,6 @@ private:
 	std::unique_ptr<AQC::TextLayout> m_Layout;
 
 	std::size_t m_LineIndex = 0;
-	std::size_t m_VisibleGlyphs = 0;
-	float m_Timer = 0.0f;
-	float m_CharactersPerSecond = 18.0f;
-	float m_BlinkTime = 0.0f;
-	bool m_Complete = false;
 };
 
 class SandboxLayer : public AQC::Layer
@@ -185,9 +135,6 @@ public:
 	void OnUpdate(AQC::Timestep ts) override
 	{
 		m_Time += ts.GetSeconds();
-
-		if (m_Dialogue)
-			m_Dialogue->Update(ts);
 
 		auto& window = AQC::Application::Get().GetWindow();
 		m_Viewport = AQC::CalculateAspectFitViewport(
@@ -288,10 +235,9 @@ public:
 		{
 			ImGui::Separator();
 			ImGui::Text(
-				"Dialogue %u/%u, visible %u glyphs",
+				"Dialogue %u/%u",
 				static_cast<unsigned>(m_Dialogue->GetLineIndex() + 1),
-				static_cast<unsigned>(m_Dialogue->GetLineCount()),
-				static_cast<unsigned>(m_Dialogue->GetVisibleGlyphs())
+				static_cast<unsigned>(m_Dialogue->GetLineCount())
 			);
 
 			if (const AQC::TextLayout* layout = m_Dialogue->GetLayout())
@@ -305,11 +251,7 @@ public:
 				);
 			}
 
-			float charactersPerSecond = m_Dialogue->GetCharactersPerSecond();
-			if (ImGui::SliderFloat("Typewriter speed", &charactersPerSecond, 5.0f, 80.0f, "%.0f cps"))
-				m_Dialogue->SetCharactersPerSecond(charactersPerSecond);
-
-			if (ImGui::Button("Reveal / Next line"))
+			if (ImGui::Button("Next line"))
 				m_Dialogue->Advance();
 		}
 

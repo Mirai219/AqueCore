@@ -9,9 +9,7 @@
 
 #include <glm/glm.hpp>
 
-#include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <string>
 
 namespace AQC
@@ -50,8 +48,7 @@ namespace AQC
 		static void DrawTextLayout(
 			const TextLayout& layout,
 			const glm::vec2& position,
-			const glm::vec4& color = glm::vec4(1.0f),
-			std::size_t visibleGlyphs = std::numeric_limits<std::size_t>::max()
+			const glm::vec4& color = glm::vec4(1.0f)
 		);
 		static glm::vec2 MeasureText(
 			const Ref<Font>& font,
